@@ -12,6 +12,14 @@ class ShadeAlignConfig:
     chroma_offset_bias: float = 0.0
     var_floor: float = 1e-12
     z_clip_limit: float = 12.0
+    # Empirical-Bayes shrinkage strength toward the cross-shade pooled variance.
+    # 0.0 preserves the original strict per-shade behavior; >0 stabilizes rare buckets.
+    variance_shrinkage_kappa: float = 0.0
+    # Minimum active samples required before a bucket's own variance is trusted on its own.
+    min_bucket_samples: int = 1
+    # When a bucket has no splittable variance at all, borrow the pooled *variance only*
+    # (never another shade's mean) so rare-shade pucks stay distinguishable.
+    borrow_pooled_variance_floor: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,6 +79,10 @@ class AlignedPuckFeature:
     milling_fit_target: float
     rule_version: str
     bucket_status: str
+    # Raw telemetry carried downstream so streaming folds can re-standardize against
+    # the global cumulative moments without retaining unbounded per-record history.
+    raw_lightness: float = 0.0
+    raw_translucency: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -86,6 +98,8 @@ class AlignedPuckFeature:
             "milling_fit_target": self.milling_fit_target,
             "rule_version": self.rule_version,
             "bucket_status": self.bucket_status,
+            "raw_lightness": self.raw_lightness,
+            "raw_translucency": self.raw_translucency,
         }
 
 

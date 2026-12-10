@@ -145,7 +145,7 @@ class DentalCheckpointLedger:
         lock_seq: int,
         ckpt_id: str | None = None,
     ) -> MillingCheckpoint:
-        w_json = json.dumps(weight_state.to_dict(), sort_keys=True, separators=(",", ":"))
+        w_json = json.dumps(weight_state.to_checkpoint_dict(), sort_keys=True, separators=(",", ":"))
         f_json = json.dumps(fold_snapshot, sort_keys=True, separators=(",", ":"))
         digest_src = f"{weight_state.rule_version}|{weight_state.step_index}|{lock_seq}|{w_json}|{f_json}"
         digest = hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:24]

@@ -5,6 +5,18 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from ..selection_policy import (
+    DEFAULT_CHROMA_COEFF,
+    DEFAULT_LIGHTNESS_COEFF,
+    DEFAULT_TRANSLUCENCY_COEFF,
+)
+
+__all__ = [
+    "DEFAULT_CHROMA_COEFF",
+    "DEFAULT_LIGHTNESS_COEFF",
+    "DEFAULT_TRANSLUCENCY_COEFF",
+]
+
 GRAD_QUANTUM_SCALE = 10**15
 FEATURE_DIM = 4
 
@@ -44,6 +56,18 @@ class MillingWeightState:
             "rule_version": self.rule_version,
             "step_index": self.step_index,
             "weights": [round(v, 12) for v in self.weights],
+            "discarded_stale_batches": self.discarded_stale_batches,
+            "weight_digest": self.weight_digest(),
+        }
+
+    def to_checkpoint_dict(self) -> dict[str, Any]:
+        """Full-precision serialization used inside durable checkpoints so a
+        restart restores bit-identical weights and ranking digests."""
+
+        return {
+            "rule_version": self.rule_version,
+            "step_index": self.step_index,
+            "weights": list(self.weights),
             "discarded_stale_batches": self.discarded_stale_batches,
             "weight_digest": self.weight_digest(),
         }

@@ -5,6 +5,9 @@ from typing import Sequence
 
 from ..translucency_gate.dto import GateWeightEntry, TranslucencyGateReport
 from .dto import (
+    DEFAULT_CHROMA_COEFF,
+    DEFAULT_LIGHTNESS_COEFF,
+    DEFAULT_TRANSLUCENCY_COEFF,
     FEATURE_DIM,
     GRAD_QUANTUM_SCALE,
     MicroGradAccumulator,
@@ -57,6 +60,28 @@ class MillingScoreStepper:
     def compute_learning_rate(self, step_index: int, config: StepScheduleConfig) -> float:
         denom = math.sqrt(1.0 + max(0.0, config.decay_rate) * max(0, step_index))
         return max(config.min_lr, config.lr_base / denom)
+
+    def selection_coefficients(
+        self,
+        state: MillingWeightState,
+    ) -> tuple[float, float, float]:
+        """Maps learned milling weights onto the ranking composite coefficients.
+
+        The raw rank score keeps its fixed coefficient of 1.0 while the learned
+        lightness / translucency feature weights are expressed relative to their
+        initial anchors, so effective processing feedback shifts subsequent
+        recommendations. At step 0 the ratios are exactly 1.0 and the default
+        coefficients (0.35 / 0.25 / 0.15) are reproduced bit-for-bit.
+        """
+
+        base = DEFAULT_INITIAL_WEIGHTS
+        ratio_l = max(0.0, state.weights[1] / base[1]) if base[1] != 0.0 else 1.0
+        ratio_t = max(0.0, state.weights[2] / base[2]) if base[2] != 0.0 else 1.0
+        return (
+            DEFAULT_LIGHTNESS_COEFF * ratio_l,
+            DEFAULT_TRANSLUCENCY_COEFF * ratio_t,
+            DEFAULT_CHROMA_COEFF,
+        )
 
     def accumulate_micro_entries(
         self,

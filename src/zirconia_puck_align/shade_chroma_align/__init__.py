@@ -4,7 +4,12 @@ from .dto import (
     ChromaMomentState,
     ShadeAlignConfig,
 )
-from .facade import ShadeChromaAligner
+from .facade import (
+    ShadeChromaAligner,
+    ShadeVarianceResolver,
+    StreamingMomentRegistry,
+    StreamingShadeStats,
+)
 
 __all__ = [
     "AlignedPuckFeature",
@@ -12,4 +17,7 @@ __all__ = [
     "ChromaMomentState",
     "ShadeAlignConfig",
     "ShadeChromaAligner",
+    "ShadeVarianceResolver",
+    "StreamingMomentRegistry",
+    "StreamingShadeStats",
 ]
