@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "18469:8000"
+    environment:
+      PYTHONPATH: /app/src
+      PYTHONUNBUFFERED: "1"
+      ZIRCONIA_DB_PATH: /tmp/zirconia_puck_ledger.db
+    restart: unless-stopped
